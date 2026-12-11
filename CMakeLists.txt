@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
 
 project(Osal
     VERSION 1.0.0
-    DESCRIPTION "A scaffold library for CMake projects"
+    DESCRIPTION "OS abstraction layer over RTOS primitives"
     LANGUAGES C
 )
 
@@ -130,9 +130,9 @@ target_compile_options(Osal
         >
 )
 
-target_compile_definitions(ScaffoldProject
+target_compile_definitions(Osal
     PRIVATE
-        SCAFFOLD_PROJECT_EXPORTS
+        OSAL_EXPORTS
 )
 
 # ==============================================================================

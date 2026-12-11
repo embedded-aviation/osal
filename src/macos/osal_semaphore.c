@@ -13,6 +13,7 @@ typedef struct
 {
     dispatch_semaphore_t sem;
     atomic_uint count;
+    uint32_t max_count; /* 0 = no limit */
     bool is_static;
 } osal_semaphore_control_block_t;
 
@@ -22,10 +23,17 @@ osal_semaphore_handle_t osal_semaphore_create (const osal_semaphore_attr_t *attr
 {
     osal_semaphore_control_block_t *cb;
     uint32_t initial_count = 0;
+    uint32_t max_count = 0;
 
     if (attr)
     {
         initial_count = attr->initial_count;
+        max_count = attr->max_count;
+    }
+
+    if ((max_count != 0U) && (initial_count > max_count))
+    {
+        return NULL;
     }
 
     /* Allocate control block */
@@ -59,6 +67,7 @@ osal_semaphore_handle_t osal_semaphore_create (const osal_semaphore_attr_t *attr
         return NULL;
     }
 
+    cb->max_count = max_count;
     atomic_store(&cb->count, initial_count);
 
     return (osal_semaphore_handle_t)cb;
@@ -132,8 +141,17 @@ osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem)
         return OSAL_ERROR_PARAMETER;
     }
 
+    /* Reserve the slot first so concurrent gives cannot pass max_count together. */
+    unsigned int current = atomic_load(&cb->count);
+    do
+    {
+        if ((cb->max_count != 0U) && (current >= cb->max_count))
+        {
+            return OSAL_ERROR_RESOURCE;
+        }
+    } while (!atomic_compare_exchange_weak(&cb->count, &current, current + 1U));
+
     dispatch_semaphore_signal(cb->sem);
-    atomic_fetch_add(&cb->count, 1);
 
     return OSAL_SUCCESS;
 }

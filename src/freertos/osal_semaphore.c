@@ -104,7 +104,7 @@ osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem)
         }
         else
         {
-            return OSAL_ERROR;
+            return OSAL_ERROR_RESOURCE; /* already at max_count */
         }
     }
     else
@@ -115,7 +115,7 @@ osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem)
         }
         else
         {
-            return OSAL_ERROR;
+            return OSAL_ERROR_RESOURCE; /* already at max_count */
         }
     }
 }
