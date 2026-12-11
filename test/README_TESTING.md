@@ -190,7 +190,3 @@ Tests should be:
 - ✅ **Clear** - Easy to understand failures
 - ✅ **Isolated** - No dependencies between tests
 - ✅ **Platform-agnostic** - Work on all supported platforms
-
-## Legacy Tests
-
-`test_posix.c` contains the old mocked unit tests and is **deprecated**. Use `test_osal.c` for all new tests.

@@ -1,77 +1,11 @@
 @PACKAGE_INIT@
 
-# ==============================================================================
-# osal CMake Package Configuration File
-# ==============================================================================
-# This file is used by find_package(Osal) to locate and configure
-# the Osal library for use in other CMake projects.
-
-# ==============================================================================
-# Package Version Information
-# ==============================================================================
-set(Osal_VERSION "@PROJECT_VERSION@")
-set(Osal_VERSION_MAJOR "@PROJECT_VERSION_MAJOR@")
-set(Osal_VERSION_MINOR "@PROJECT_VERSION_MINOR@")
-set(Osal_VERSION_PATCH "@PROJECT_VERSION_PATCH@")
-
-# ==============================================================================
-# Dependencies
-# ==============================================================================
-# Find and configure any dependencies that osal requires
-# Add dependencies here as needed, for example:
-# find_dependency(SomePackage REQUIRED)
-
+# find_package(Osal) entry point: imports the Osal::Osal target.
 include(CMakeFindDependencyMacro)
+find_dependency(Threads)
 
-# Note: Standard C library dependencies (like math library) are handled
-# automatically by CMake and don't need to be listed here
-
-# Example dependency declarations (uncomment and modify as needed):
-# find_dependency(Threads)
-# find_dependency(OpenSSL REQUIRED COMPONENTS SSL Crypto)
-
-# ==============================================================================
-# Component Support
-# ==============================================================================
-# Supported components for this package
-set(_Osal_supported_components Runtime Development)
-
-# Validate requested components
-foreach(_comp ${Osal_FIND_COMPONENTS})
-    if(NOT _comp IN_LIST _Osal_supported_components)
-        set(Osal_FOUND False)
-        set(Osal_NOT_FOUND_MESSAGE "Unsupported component: ${_comp}")
-    endif()
-endforeach()
-
-# ==============================================================================
-# Import Targets
-# ==============================================================================
-# Include the targets file generated during installation
-# This file defines the Osal::Osal target
 if(NOT TARGET Osal::Osal)
     include("${CMAKE_CURRENT_LIST_DIR}/OsalTargets.cmake")
 endif()
 
-# Verify that the main library target was successfully imported
-if(NOT TARGET Osal::Osal)
-    set(Osal_FOUND False)
-    set(Osal_NOT_FOUND_MESSAGE "Target Osal::Osal not found")
-endif()
-
-# ==============================================================================
-# Package Variables
-# ==============================================================================
-# Set convenience variables for downstream projects
-set(Osal_LIBRARIES Osal::Osal)
-set(Osal_INCLUDE_DIRS "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
-
-# Legacy variables for compatibility (not recommended for new projects)
-set(osal_LIBRARIES ${Osal_LIBRARIES})
-set(osal_INCLUDE_DIRS ${Osal_INCLUDE_DIRS})
-
-# ==============================================================================
-# Finalization
-# ==============================================================================
-# Validate that all required components are available
 check_required_components(Osal)
