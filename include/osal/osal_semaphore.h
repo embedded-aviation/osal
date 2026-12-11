@@ -24,7 +24,7 @@ extern "C"
 typedef struct
 {
     const char *name;       ///< Name of the semaphore
-    uint32_t max_count;     ///< Maximum count
+    uint32_t max_count;     ///< Maximum count (POSIX/macOS: 0 = no limit)
     uint32_t initial_count; ///< Initial count
     void *cb_mem;           ///< Memory for control block (optional)
     uint32_t cb_size;       ///< Size of control block memory
@@ -58,8 +58,13 @@ osal_status_t osal_semaphore_take (osal_semaphore_handle_t sem, uint32_t timeout
 
 /**
  * @brief Give (signal) a semaphore.
+ *
+ * The count never exceeds attr->max_count: a give at the limit changes nothing and
+ * returns OSAL_ERROR_RESOURCE on every backend.
+ *
  * @param sem Handle to the semaphore.
- * @return OSAL_SUCCESS on success.
+ * @return OSAL_SUCCESS on success, OSAL_ERROR_RESOURCE when the count is already at
+ *         max_count, OSAL_ERROR_PARAMETER for a NULL handle.
  */
 osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem);
 

@@ -102,7 +102,15 @@ osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem)
     }
 
     osal_semaphore_control_block_t *wrapper = (osal_semaphore_control_block_t *)sem;
+    unsigned int key = irq_lock();
+    /* k_sem_give() silently drops a give at the limit; report it like the other backends. */
+    if (k_sem_count_get(&wrapper->sem) >= wrapper->sem.limit)
+    {
+        irq_unlock(key);
+        return OSAL_ERROR_RESOURCE;
+    }
     k_sem_give(&wrapper->sem);
+    irq_unlock(key);
     return OSAL_SUCCESS;
 }
 

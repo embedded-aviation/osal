@@ -5,6 +5,7 @@
 /* Includes */
 #include "osal/osal_semaphore.h"
 #include <errno.h>
+#include <pthread.h>
 #include <semaphore.h>
 #include <stdlib.h>
 #include <time.h>
@@ -13,6 +14,8 @@
 typedef struct
 {
     sem_t sem;
+    pthread_mutex_t give_lock; /* makes the max_count check and sem_post atomic */
+    uint32_t max_count;        /* 0 = no limit */
     bool is_static;
 } osal_semaphore_control_block_t;
 
@@ -22,11 +25,18 @@ osal_semaphore_handle_t osal_semaphore_create (const osal_semaphore_attr_t *attr
 {
     osal_semaphore_control_block_t *cb;
     uint32_t initial_count = 0;
+    uint32_t max_count = 0;
     int ret;
 
     if (attr)
     {
         initial_count = attr->initial_count;
+        max_count = attr->max_count;
+    }
+
+    if ((max_count != 0U) && (initial_count > max_count))
+    {
+        return NULL;
     }
 
     /* Allocate control block */
@@ -50,7 +60,13 @@ osal_semaphore_handle_t osal_semaphore_create (const osal_semaphore_attr_t *attr
     }
 
     /* Initialize semaphore */
+    cb->max_count = max_count;
     ret = sem_init(&cb->sem, 0, initial_count);
+    if ((ret == 0) && (pthread_mutex_init(&cb->give_lock, NULL) != 0))
+    {
+        sem_destroy(&cb->sem);
+        ret = -1;
+    }
 
     if (ret != 0)
     {
@@ -74,6 +90,7 @@ osal_status_t osal_semaphore_delete (osal_semaphore_handle_t sem)
     }
 
     sem_destroy(&cb->sem);
+    pthread_mutex_destroy(&cb->give_lock);
 
     if (!cb->is_static)
     {
@@ -138,12 +155,22 @@ osal_status_t osal_semaphore_give (osal_semaphore_handle_t sem)
         return OSAL_ERROR_PARAMETER;
     }
 
-    if (sem_post(&cb->sem) != 0)
-    {
-        return OSAL_ERROR;
-    }
+    osal_status_t status = OSAL_SUCCESS;
+    int val = 0;
 
-    return OSAL_SUCCESS;
+    pthread_mutex_lock(&cb->give_lock);
+    if ((cb->max_count != 0U) && (sem_getvalue(&cb->sem, &val) == 0) &&
+        ((uint32_t)val >= cb->max_count))
+    {
+        status = OSAL_ERROR_RESOURCE;
+    }
+    else if (sem_post(&cb->sem) != 0)
+    {
+        status = OSAL_ERROR;
+    }
+    pthread_mutex_unlock(&cb->give_lock);
+
+    return status;
 }
 
 uint32_t osal_semaphore_get_count (osal_semaphore_handle_t sem)

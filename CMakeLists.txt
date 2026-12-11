@@ -124,6 +124,11 @@ target_compile_options(Osal
         >
 )
 
+target_compile_definitions(Osal
+    PRIVATE
+        OSAL_EXPORTS
+)
+
 # ==============================================================================
 # Library Properties
 # ==============================================================================

@@ -238,6 +238,28 @@ static void semProducerThread (void *arg)
     osal_semaphore_give(g_testSem);
 }
 
+void test_semaphore_give_should_stop_at_max_count (void)
+{
+    osal_semaphore_attr_t attr = {.name = "Binary", .max_count = 1, .initial_count = 0};
+    osal_semaphore_handle_t sem = osal_semaphore_create(&attr);
+    TEST_ASSERT_NOT_NULL(sem);
+
+    TEST_ASSERT_EQUAL(OSAL_SUCCESS, osal_semaphore_give(sem));
+    TEST_ASSERT_EQUAL(OSAL_ERROR_RESOURCE, osal_semaphore_give(sem));
+    TEST_ASSERT_EQUAL_UINT32(1, osal_semaphore_get_count(sem));
+
+    TEST_ASSERT_EQUAL(OSAL_SUCCESS, osal_semaphore_take(sem, OSAL_NO_WAIT));
+    TEST_ASSERT_EQUAL(OSAL_SUCCESS, osal_semaphore_give(sem));
+
+    osal_semaphore_delete(sem);
+}
+
+void test_semaphore_create_should_fail_when_initial_exceeds_max (void)
+{
+    osal_semaphore_attr_t attr = {.name = "Bad", .max_count = 1, .initial_count = 2};
+    TEST_ASSERT_NULL(osal_semaphore_create(&attr));
+}
+
 void test_semaphore_thread_signaling (void)
 {
     osal_semaphore_attr_t attr = {.initial_count = 0};
@@ -523,6 +545,8 @@ int main (void)
     RUN_TEST(test_semaphore_create_delete);
     RUN_TEST(test_semaphore_give_take);
     RUN_TEST(test_semaphore_timeout);
+    RUN_TEST(test_semaphore_give_should_stop_at_max_count);
+    RUN_TEST(test_semaphore_create_should_fail_when_initial_exceeds_max);
     RUN_TEST(test_semaphore_thread_signaling);
 
     /* Message Queue Tests */
