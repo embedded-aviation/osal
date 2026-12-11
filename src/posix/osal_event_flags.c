@@ -4,10 +4,10 @@
 
 /* Includes */
 #include "osal/osal_event_flags.h"
+#include "osal_posix_deadline.h"
 #include <errno.h>
 #include <pthread.h>
 #include <stdlib.h>
-#include "osal_posix_deadline.h"
 
 /* Internal Types */
 typedef struct

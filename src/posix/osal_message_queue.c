@@ -4,11 +4,11 @@
 
 /* Includes */
 #include "osal/osal_message_queue.h"
+#include "osal_posix_deadline.h"
 #include <errno.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
-#include "osal_posix_deadline.h"
 
 /* Internal Types */
 typedef struct

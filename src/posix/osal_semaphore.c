@@ -4,11 +4,11 @@
 
 /* Includes */
 #include "osal/osal_semaphore.h"
+#include "osal_posix_deadline.h"
 #include <errno.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdlib.h>
-#include "osal_posix_deadline.h"
 
 /* Internal Types */
 typedef struct

@@ -6,7 +6,8 @@
 #define INC_OSAL_POSIX_DEADLINE_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* Includes */
@@ -16,7 +17,7 @@ extern "C" {
 /* Definitions */
 
 /* The absolute time timeout_ms from now, as pthread_*_timedwait and sem_timedwait expect it. */
-static inline struct timespec osalDeadlineFromNow(uint32_t timeout_ms)
+static inline struct timespec osalDeadlineFromNow (uint32_t timeout_ms)
 {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
