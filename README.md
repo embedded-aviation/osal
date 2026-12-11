@@ -17,7 +17,7 @@ under `src/<backend>/`:
   usually preferable; OSAL exists here to keep the vendored comms stack portable.)*
 - **`src/freertos/`** — FreeRTOS tasks/queues/semaphores.
 - **`src/posix/`** — POSIX threads + sync primitives (Linux/embedded POSIX).
-- **`src/macos/`** — POSIX variant for macOS host builds/tests.
+- **`src/macos/`**: macOS host builds/tests; its own mutex, semaphore, thread and time files, the POSIX event flags, memory and message queues.
 
 The CMake build, `find_package(osal)` support, Unity tests and CI described below
 are the library's own tooling.

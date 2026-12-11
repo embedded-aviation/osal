@@ -78,12 +78,19 @@ add_library(Osal)
 # Create an alias for consistent namespacing (allows using Osal::Osal)
 add_library(Osal::Osal ALIAS Osal)
 
-# Add source files to the library target
+# Add source files to the library target. macOS lacks unnamed semaphores and pthread_mutex_timedlock, so it has its
+# own mutex, semaphore, thread and time files; event flags, memory and message queues are plain POSIX on both.
+if(TARGET_PLATFORM STREQUAL "macos")
+    set(OSAL_SHARED_PATH "${CMAKE_CURRENT_SOURCE_DIR}/src/posix")
+else()
+    set(OSAL_SHARED_PATH "${TARGET_PLATFORM_PATH}")
+endif()
+
 target_sources(Osal
     PRIVATE
-        ${TARGET_PLATFORM_PATH}/osal_event_flags.c
-        ${TARGET_PLATFORM_PATH}/osal_memory.c
-        ${TARGET_PLATFORM_PATH}/osal_message_queue.c
+        ${OSAL_SHARED_PATH}/osal_event_flags.c
+        ${OSAL_SHARED_PATH}/osal_memory.c
+        ${OSAL_SHARED_PATH}/osal_message_queue.c
         ${TARGET_PLATFORM_PATH}/osal_mutex.c
         ${TARGET_PLATFORM_PATH}/osal_semaphore.c
         ${TARGET_PLATFORM_PATH}/osal_thread.c

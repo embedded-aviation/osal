@@ -7,7 +7,7 @@
 #include <errno.h>
 #include <pthread.h>
 #include <stdlib.h>
-#include <time.h>
+#include "osal_posix_deadline.h"
 
 /* Internal Types */
 typedef struct
@@ -116,14 +116,7 @@ osal_status_t osal_mutex_lock (osal_mutex_handle_t mutex, uint32_t timeout_ms)
     }
     else
     {
-        clock_gettime(CLOCK_REALTIME, &ts);
-        ts.tv_sec += timeout_ms / 1000;
-        ts.tv_nsec += (timeout_ms % 1000) * 1000000;
-        if (ts.tv_nsec >= 1000000000)
-        {
-            ts.tv_sec++;
-            ts.tv_nsec -= 1000000000;
-        }
+        ts = osalDeadlineFromNow(timeout_ms);
         ret = pthread_mutex_timedlock(&cb->mutex, &ts);
     }
 
