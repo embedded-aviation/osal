@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
 
 project(Osal
     VERSION 1.0.0
-    DESCRIPTION "A scaffold library for CMake projects"
+    DESCRIPTION "OS abstraction layer over RTOS/OS primitives"
     LANGUAGES C
 )
 
@@ -28,8 +28,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Export compile commands" FORCE)
 # Option to build shared libraries instead of static (default: OFF)
 option(BUILD_SHARED_LIBS "Build shared libraries instead of static" OFF)
 
-# Initialize TARGET_PLATFORM to an empty string
-set(TARGET_PLATFORM "")
+# Backend under src/<platform>; empty means detect from the host
+set(TARGET_PLATFORM "" CACHE STRING "OSAL backend: posix, macos, freertos or zephyr")
 
 # Option to build the test suite (default: OFF)
 option(BUILD_TESTS "Build unit tests with Unity framework" OFF)
@@ -51,18 +51,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 if(TARGET_PLATFORM STREQUAL "")
-    # Find target platform
-    # Determine the target platform
-    if(UNIX AND NOT APPLE)
-        set(TARGET_PLATFORM "posix")
-    elseif(APPLE)
+    if(APPLE)
         set(TARGET_PLATFORM "macos")
-    elseif(DEFINED ENV{FREERTOS})
-        set(TARGET_PLATFORM "freertos")
-    elseif(DEFINED ENV{ZEPHYR_BASE})
-        set(TARGET_PLATFORM "zephyr")
+    elseif(UNIX)
+        set(TARGET_PLATFORM "posix")
     else()
-        message(FATAL_ERROR "Unknown or unsupported platform")
+        message(FATAL_ERROR "Unknown platform: pass -DTARGET_PLATFORM=<posix|macos|freertos|zephyr>")
     endif()
 endif()
 
@@ -130,11 +124,6 @@ target_compile_options(Osal
         >
 )
 
-target_compile_definitions(ScaffoldProject
-    PRIVATE
-        SCAFFOLD_PROJECT_EXPORTS
-)
-
 # ==============================================================================
 # Library Properties
 # ==============================================================================
@@ -156,32 +145,12 @@ set_target_properties(Osal
 # ==============================================================================
 # Dependencies
 # ==============================================================================
-# Find and link external dependencies required by the library
-# Uncomment and modify as needed for your project
-
-# Example: Math library (commonly needed for mathematical functions)
-# find_library(MATH_LIBRARY m)
-# if(MATH_LIBRARY)
-#     target_link_libraries(Osal PUBLIC ${MATH_LIBRARY})
-# endif()
-
-# Example: Threading support
-# set(THREADS_PREFER_PTHREAD_FLAG ON)
-# find_package(Threads REQUIRED)
-# target_link_libraries(Osal PUBLIC Threads::Threads)
-
-# Example: OpenSSL
-# find_package(OpenSSL REQUIRED COMPONENTS SSL Crypto)
-# target_link_libraries(Osal PUBLIC OpenSSL::SSL OpenSSL::Crypto)
-
-# Example: Custom library via pkg-config
-# find_package(PkgConfig REQUIRED)
-# pkg_check_modules(SOMELIB REQUIRED IMPORTED_TARGET somelibrary>=1.0)
-# target_link_libraries(Osal PUBLIC PkgConfig::SOMELIB)
-
-# Note: Use PUBLIC for dependencies that appear in your public headers
-#       Use PRIVATE for dependencies only used in implementation files
-#       Use INTERFACE for header-only dependencies
+# POSIX and macOS backends use pthreads
+if(TARGET_PLATFORM STREQUAL "posix" OR TARGET_PLATFORM STREQUAL "macos")
+    set(THREADS_PREFER_PTHREAD_FLAG ON)
+    find_package(Threads REQUIRED)
+    target_link_libraries(Osal PUBLIC Threads::Threads)
+endif()
 
 # ==============================================================================
 # Optional Components
